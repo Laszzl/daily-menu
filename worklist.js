@@ -103,7 +103,7 @@ function renderWorklist({data, status, root, rpc, isCurrent, refresh, onSaved}) 
     const msg=el('p','', 'work-hint');msg.setAttribute('role','status');
     yes.addEventListener('click',()=>{if(!confirm(`确认“${c.dish}”和“${c.candidate}”是同一道菜？确认后会将两个名称关联。`))return;act([yes,no],msg,'menu_site_admin_decide_candidate',{p_dish:c.dish_id,p_candidate:c.candidate_id,p_accept:true},'已关联为同一道菜。',true);});
     no.addEventListener('click',()=>{if(!confirm(`确认“${c.dish}”和“${c.candidate}”不是同一道菜？`))return;act([yes,no],msg,'menu_site_admin_reject_candidate',{p_dish:c.dish_id,p_candidate:c.candidate_id},'已记录为不同菜。');});
-    row.append(yes,no,msg);matches.append(row);
+    const actions=el('div',null,'work-actions');actions.append(yes,no);row.append(actions,msg);matches.append(row);
   }
   if(data.candidate_count>data.candidates.length) matches.append(el('p','仅显示前 100 项，处理后刷新查看更多。','work-hint'));
 }

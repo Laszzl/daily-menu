@@ -42,16 +42,16 @@ function imageUploadControls({dish, requestId, rpcUpload, onSaved, onBusy=()=>{}
   return box;
 }
 
-function openImageUploadDialog({dish,name,rpcUpload,onSaved}) {
+function openImageUploadDialog({dish,name,requestId=null,rpcUpload,onSaved}) {
   const dialog=document.createElement('dialog'); dialog.className='image-upload-dialog';
   dialog.setAttribute('aria-labelledby','image-upload-title');
   const header=document.createElement('div'); header.className='image-upload-header';
-  const title=document.createElement('h3'); title.id='image-upload-title'; title.textContent='更换图片'; title.setAttribute('tabindex','-1');
+  const title=document.createElement('h3'); title.id='image-upload-title'; title.textContent=requestId === null ? '更换图片' : '上传图片'; title.setAttribute('tabindex','-1');
   const close=document.createElement('button'); close.type='button'; close.className='image-upload-close'; close.setAttribute('aria-label','关闭'); close.textContent='×';
   header.append(title,close);
   const dishName=document.createElement('p'); dishName.className='image-upload-name'; dishName.textContent=name;
   let busy=false;
-  const controls=imageUploadControls({dish,requestId:null,rpcUpload,onCancel:()=>dialog.close(),onBusy:value=>{busy=value;close.disabled=value;},onSaved:()=>{dialog.close();onSaved();}});
+  const controls=imageUploadControls({dish,requestId,rpcUpload,onCancel:()=>dialog.close(),onBusy:value=>{busy=value;close.disabled=value;},onSaved:()=>{dialog.close();onSaved();}});
   dialog.append(header,dishName,controls);
   close.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
@@ -88,7 +88,9 @@ function renderImageRequests({root,rpc,rpcUpload,isCurrent,onSaved,onApproved}) 
             try{const r=await rpc('menu_site_admin_approve_image',{p_request:q.id});if(!r.ok||await r.json()!==true)throw new Error();onApproved();refresh();}
             catch{msg.textContent='暂时无法生成；该菜可能已有任务进行中，请稍后刷新重试。';ai.disabled=false;}}); actions.append(ai);
         }
-        const upload=el('details','','upload-disclosure');upload.append(el('summary','上传图片'),imageUploadControls({dish:q.dish_id,requestId:q.id,rpcUpload,onSaved:()=>{onSaved();refresh();}}));actions.append(upload);row.append(actions,msg);return row;
+        const upload=el('button','上传图片','check-button');upload.type='button';
+        upload.addEventListener('click',()=>openImageUploadDialog({dish:q.dish_id,name:q.name,requestId:q.id,rpcUpload,onSaved:()=>{onSaved();refresh();}}));
+        actions.append(upload);row.append(actions,msg);return row;
       });
       result.replaceChildren(...(rows.length?rows:[el('p',search?'没有找到匹配的配图事项。':'目前没有等待处理的图片。','hint')]));
       prev.disabled=page===0;next.disabled=(page+1)*20>=data.total;label.textContent=`第 ${page+1} 页 · 共 ${data.total} 条`;
