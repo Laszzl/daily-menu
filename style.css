@@ -205,3 +205,17 @@ main[hidden]{display:none}
 .display-name-close:focus-visible{outline:2px solid var(--manage-accent);outline-offset:2px}
 @media(prefers-color-scheme:dark){.settings-page .display-name-dialog .display-name-save{color:#142319}}
 @media(max-width:400px){.display-name-dialog{padding:22px}.display-name-buttons .check-button{flex:1}}
+
+/* Keep selection colors within each theme throughout the transition. */
+::selection{background:#cfe4d5;color:#172b1f}
+.category,.settings-tab,.settings-page .work-actions button[aria-pressed],.display-name-option{-webkit-tap-highlight-color:transparent}
+.category{background:var(--surface);transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease}
+.category.selected{background:var(--background)}
+.settings-tab{transition:color .24s ease}
+.settings-tab::after{content:"";position:absolute;left:16%;right:16%;bottom:-1px;height:2px;border-radius:2px;background:var(--manage-accent);transform:scaleX(0);transition:transform .24s ease}
+.settings-tab[aria-pressed="true"]::after{transform:scaleX(1)}
+.settings-page .work-actions button[aria-pressed]{color:var(--text);transition:background-color .24s ease,border-color .24s ease}
+.settings-page .work-actions button[aria-pressed="true"],.settings-page .work-actions button[aria-pressed="true"]:hover:not(:disabled){background:var(--manage-accent-soft);border-color:var(--manage-accent);color:var(--text)}
+.display-name-option{transition:background-color .24s ease,border-color .24s ease}
+@media(prefers-color-scheme:dark){::selection{background:#355a43;color:#f5f5f5}}
+@media(prefers-reduced-motion:reduce){.category,.settings-tab,.settings-tab::after,.settings-page .work-actions button[aria-pressed],.display-name-option{transition:none}}
