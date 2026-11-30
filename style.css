@@ -179,3 +179,6 @@ main[hidden]{display:none}
 .image-upload-dialog .work-hint:empty{display:none}
 @media(prefers-color-scheme:dark){.settings-page .image-upload-dialog .image-upload-actions .image-upload-submit{color:#142319}.settings-page .image-upload-dialog .image-upload-picker{border-color:#587663}}
 @media(max-width:400px){.settings-page .image-upload-dialog{padding:22px}.settings-page .image-upload-dialog .image-upload-picker{min-height:148px}.image-upload-actions .check-button{flex:1}}
+.settings-page .display-name-controls{align-items:center!important}
+.display-name-controls label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.display-name-controls select{min-height:40px;max-width:100%;padding:7px 10px;border:1px solid var(--manage-border);border-radius:8px;background:var(--manage-surface);color:var(--text);font:inherit}

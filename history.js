@@ -1,5 +1,5 @@
 // Render with textContent: dish names are untrusted input.
-function renderHistory({root, rpc, isCurrent, rpcUpload, onImageSaved}) {
+function renderHistory({root, rpc, isCurrent, rpcUpload, onImageSaved, onNameSaved}) {
   let view = 'submissions', page = 0, search = '', sequence = 0;
   const make = (tag, text, cls) => { const node = document.createElement(tag); if (text != null) node.textContent = text; if (cls) node.className = cls; return node; };
   const category = value => ({meat:'荤菜',vegetable:'素菜',soup:'汤',unknown:'待确认'})[value] || '待确认';
@@ -50,6 +50,25 @@ function renderHistory({root, rpc, isCurrent, rpcUpload, onImageSaved}) {
           const upload=make('button','更换图片','check-button'); upload.type='button';
           upload.addEventListener('click',()=>openImageUploadDialog({dish:row.id,name:row.name,rpcUpload,onSaved:()=>{if(isCurrent()){onImageSaved();refresh();}}}));
           box.append(upload);
+          if (Array.isArray(row.aliases) && row.aliases.length > 1) {
+            const controls=make('div',null,'work-actions display-name-controls');
+            const label=make('label','显示名称 ');
+            const select=make('select'); select.setAttribute('aria-label', `${row.name}的显示名称`);
+            for (const name of row.aliases) { const option=make('option',name); option.value=name; select.append(option); }
+            select.value=row.name;
+            const save=make('button','保存名称','check-button'); save.type='button';
+            const message=make('span',null,'work-hint'); message.setAttribute('role','status');
+            label.append(select); controls.append(label,save,message); box.append(controls);
+            save.addEventListener('click',async()=>{
+              save.disabled=select.disabled=true; message.textContent='正在保存…';
+              try {
+                const response=await rpc('menu_site_admin_set_display_name',{p_dish:row.id,p_name:select.value});
+                if (!response.ok || await response.json() !== true) throw new Error();
+                if (!isCurrent()) return;
+                onNameSaved(); refresh();
+              } catch { if(isCurrent()) { message.textContent='保存失败，请刷新后重试。'; save.disabled=select.disabled=false; } }
+            });
+          }
         }
         return box;
       });

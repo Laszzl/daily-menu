@@ -138,7 +138,7 @@ async function loadAdmin() {
     const rpcUpload=(dish,requestId,file)=>fetch(`${projectBase}/functions/v1/daily-menu-upload`,{method:'POST',headers:{apikey:anonKey,authorization:`Bearer ${adminToken}`,'content-type':file.type,'x-dish-id':String(dish),...(requestId ? {'x-request-id':String(requestId)} : {})},body:file,signal:AbortSignal.timeout(90000)});
     const onImageSaved=()=>{if(generation===adminGeneration) {announce('图片已更新');load();}};
     renderImageRequests({root:document.querySelector('#admin-image-requests'),rpc:adminRpc,rpcUpload,isCurrent,onSaved:onImageSaved,onApproved:()=>announce('已允许 AI 生成')});
-    renderHistory({root:document.querySelector('#admin-history'),rpc:adminRpc,isCurrent,rpcUpload,onImageSaved});
+    renderHistory({root:document.querySelector('#admin-history'),rpc:adminRpc,isCurrent,rpcUpload,onImageSaved,onNameSaved:()=>{if(isCurrent()){announce('显示名称已保存');load();}}});
     adminWorklist.replaceChildren(item('p','正在读取待处理事项…','hint'));
     try {
       const [response,managedResponse] = await Promise.all([adminRpc('menu_site_admin_worklist', {}),adminRpc('menu_site_admin_image_requests',{p_page:0})]);
