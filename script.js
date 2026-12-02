@@ -35,7 +35,7 @@ function renderSubmissions(day,root){
 }
 function renderWeek(data){
   const days=new Map(data.items.map(day=>[day.date,day])),sections=[];
-  for(const value of periodDates('week',data.start_date)){
+  for(const value of periodDates('week',data.start_date).slice(0,5)){
     const section=make('section',null,'menu-day'),heading=make('header',null,'date-heading'),title=make('h2');
     const [label,weekday]=dateLabels(value),time=make('time',label);time.dateTime=value;
     title.append(time);heading.append(title,make('span',weekday));section.append(heading);
@@ -86,7 +86,7 @@ async function load(focus=false){
     if(!validCalendarPage(data)||data.view!==view||data.start_date!==expected.start||data.end_date!==expected.end)throw new Error();currentData=data;
     if(!selected||selected<data.start_date||selected>data.end_date)selected=data.items[0]?.date||data.start_date;
     if(view==='week')renderWeek(data);else renderMonth(data,focus);
-    status.textContent=`本${unit}暂无菜单。`;status.hidden=data.items.length>0;
+    status.textContent=`本${unit}暂无菜单。`;status.hidden=view==='week'?data.items.some(day=>weekdayIndex(day.date)<5):data.items.length>0;
   }catch{if(current===sequence){const retry=make('button','重新加载','text-button');retry.type='button';retry.addEventListener('click',()=>load());status.hidden=false;status.replaceChildren(make('span','菜单暂时无法加载，请稍后重试。 '),retry);}}
   finally{if(current===sequence){results.setAttribute('aria-busy','false');for(const [button,direction] of [[previous,-1],[next,1]]){try{periodBounds(view,shiftPeriod(view,anchor,direction));button.disabled=false;}catch{button.disabled=true;}}}}
 }
