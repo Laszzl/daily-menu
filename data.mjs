@@ -1,8 +1,9 @@
-export function validMenuPage(data) {
-  return data && Number.isSafeInteger(data.total) && data.total >= 0 && data.page_size === 20 && Array.isArray(data.items) && data.items.every(day =>
-    /^\d{4}-\d{2}-\d{2}$/.test(day.date) && Array.isArray(day.submissions) && day.submissions.every(s =>
-      Number.isSafeInteger(s.id) && s.id > 0 && Array.isArray(s.dishes) && s.dishes.length === 4 && s.dishes.every(d =>
-        Number.isSafeInteger(d.id) && d.id > 0 && typeof d.name === 'string' && d.name.length > 0)));
+import {isISODate,periodBounds} from './calendar.mjs?v=20261202-3';
+export function validCalendarPage(data){
+  if(!data||!['week','month'].includes(data.view)||!isISODate(data.start_date)||!isISODate(data.end_date)||!Array.isArray(data.items))return false;
+  const bounds=periodBounds(data.view,data.start_date);
+  if(bounds.start!==data.start_date||bounds.end!==data.end_date||new Set(data.items.map(day=>day.date)).size!==data.items.length)return false;
+  return data.items.every(day=>isISODate(day.date)&&day.date>=data.start_date&&day.date<=data.end_date&&Array.isArray(day.submissions)&&day.submissions.length>0&&day.submissions.every(s=>Number.isSafeInteger(s.id)&&s.id>0&&Array.isArray(s.dishes)&&s.dishes.length===4&&s.dishes.every(d=>Number.isSafeInteger(d.id)&&d.id>0&&typeof d.name==='string'&&d.name.length>0)));
 }
 export function lastPage(total, pageSize = 20) { return Math.max(0, Math.ceil(total / pageSize) - 1); }
 export function dateLabels(value) {

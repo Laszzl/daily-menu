@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>食堂菜库</title>
-  <link rel="stylesheet" href="style.css?v=20261202-2">
+  <link rel="stylesheet" href="style.css?v=20261202-3">
 </head>
 <body>
   <main id="menu-page">
     <header class="page-header"><h1>食堂菜库</h1><button id="open-settings" class="check-button" type="button" aria-controls="settings">设置</button></header>
-    <form id="menu-search" class="search-form" role="search">
-      <label for="menu-query">搜索菜单</label>
-      <div class="search-controls"><input id="menu-query" type="search" maxlength="100" placeholder="菜名或日期，如 2026-12" autocomplete="off"><button class="check-button" type="submit">搜索</button></div>
-    </form>
+    <div class="calendar-toolbar">
+      <div class="view-switch calendar-views" aria-label="菜单视图"><button id="view-week" class="check-button" type="button" aria-pressed="true">周</button><button id="view-month" class="check-button" type="button" aria-pressed="false">月</button></div>
+      <div class="period-navigation" aria-label="切换日期"><button id="period-previous" class="check-button" type="button">上一周</button><button id="period-today" class="check-button" type="button">本周</button><button id="period-next" class="check-button" type="button">下一周</button></div>
+    </div>
+    <h2 id="period-title" class="period-title"></h2>
     <p id="status" class="status" role="status">正在加载菜单…</p>
     <div id="menu-results" aria-label="每日菜单" aria-busy="true"></div>
-    <nav id="menu-pagination" class="pagination" aria-label="菜单分页" hidden></nav>
   </main>
   <main id="settings" class="settings-page" aria-labelledby="settings-title" hidden>
     <header class="page-header"><h1 id="settings-title">设置</h1><button id="close-settings" class="check-button" type="button">返回菜库</button></header>
@@ -48,6 +48,6 @@
     </div>
   </main>
   <div id="notice" class="notice" role="status" aria-live="polite"></div>
-  <script type="module" src="script.js?v=20261202-2"></script>
+  <script type="module" src="script.js?v=20261202-3"></script>
 </body>
 </html>

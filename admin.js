@@ -1,6 +1,6 @@
-import {projectBase,anonKey,make,formatTime} from './ui.js?v=20261202-2';
-import {renderHistory} from './history.js?v=20261202-2';
-import {renderBilling} from './billing.js?v=20261202-2';
+import {projectBase,anonKey,make,formatTime} from './ui.js?v=20261202-3';
+import {renderHistory} from './history.js?v=20261202-3';
+import {renderBilling} from './billing.js?v=20261202-3';
 const $=selector=>document.querySelector(selector),login=$('#admin-login'),password=$('#admin-password'),badge=$('#admin-badge'),message=$('#admin-message'),protectedRoot=$('#admin-protected');
 const tabs=[...document.querySelectorAll('.settings-tab')],panels=[...document.querySelectorAll('[data-settings-panel]')];
 let token=null,generation=0,selected='history';const loaded=new Set(),controllers=new Set(),sequences={system:0,billing:0};

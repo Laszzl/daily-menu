@@ -1,5 +1,5 @@
-import {make,formatTime} from './ui.js?v=20261202-2';
-import {money} from './data.mjs?v=20261202-2';
+import {make,formatTime} from './ui.js?v=20261202-3';
+import {money} from './data.mjs?v=20261202-3';
 export function renderBilling(root,data){
   const row=(label,value)=>{const el=make('div',null,'detail-row');el.append(make('span',label),make('strong',value));return el;};
   const cards=make('div',null,'billing-balances'),alerts=make('div');
