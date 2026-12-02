@@ -21,7 +21,7 @@ export function dishButton(dish) {
   });return button;
 }
 export function pager(root,{page,total,unit='条',onPage}) {
-  root.replaceChildren();root.hidden=total===0;if(!total)return;
+  root.replaceChildren();root.hidden=total<=20;if(total<=20)return;
   const previous=make('button','上一页','check-button'),next=make('button','下一页','check-button');previous.type=next.type='button';
   previous.disabled=page===0;next.disabled=(page+1)*20>=total;
   previous.addEventListener('click',()=>onPage(page-1));next.addEventListener('click',()=>onPage(page+1));

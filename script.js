@@ -1,7 +1,7 @@
-import {api, headers, make, dishButton, stopSpeech} from './ui.js?v=20261202-3';
-import {validCalendarPage, dateLabels} from './data.mjs?v=20261202-3';
-import {todayISO,periodBounds,periodDates,periodTitle,shiftPeriod,addDays,weekdayIndex} from './calendar.mjs?v=20261202-3';
-import './admin.js?v=20261202-3';
+import {api, headers, make, dishButton, stopSpeech} from './ui.js?v=20261202-5';
+import {validCalendarPage, dateLabels} from './data.mjs?v=20261202-5';
+import {todayISO,periodBounds,periodDates,periodTitle,shiftPeriod,addDays,weekdayIndex} from './calendar.mjs?v=20261202-5';
+import './admin.js?v=20261202-5';
 
 const menuPage = document.querySelector('#menu-page'), settings = document.querySelector('#settings');
 const open = document.querySelector('#open-settings'), close = document.querySelector('#close-settings');

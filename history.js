@@ -1,15 +1,13 @@
-import {make,formatTime,pager} from './ui.js?v=20261202-3';
-import {lastPage} from './data.mjs?v=20261202-3';
-export function renderHistory({root,rpc,isCurrent}) {
-  let view='submissions',page=0,sequence=0;
-  const tabs=make('div',null,'view-switch'),submissions=make('button','提交历史','check-button'),dishes=make('button','菜品汇总','check-button');
-  submissions.type=dishes.type='button';tabs.append(submissions,dishes);
+import {make,pager} from './ui.js?v=20261202-5';
+import {lastPage,dateLabels} from './data.mjs?v=20261202-5';
+export function renderHistory({root,view='submissions',rpc,isCurrent}) {
+  let page=0,sequence=0;
   const result=make('div');result.setAttribute('aria-live','polite');
   const pagination=make('nav',null,'pagination');pagination.setAttribute('aria-label','历史分页');
-  root.replaceChildren(tabs,result,pagination);
+  root.replaceChildren(result,pagination);
   async function refresh() {
-    const current=++sequence;submissions.setAttribute('aria-pressed',String(view==='submissions'));dishes.setAttribute('aria-pressed',String(view==='dishes'));
-    pagination.hidden=true;result.replaceChildren(make('p','正在读取…','hint'));
+    const current=++sequence;root.setAttribute('aria-busy','true');
+    pagination.hidden=true;result.replaceChildren(make('p','正在读取…','status-message'));
     try {
       const data=await rpc('menu_site_admin_records',{p_view:view,p_page:page});
       if(!isCurrent()||current!==sequence)return;
@@ -18,15 +16,15 @@ export function renderHistory({root,rpc,isCurrent}) {
       const rows=data.items.map(row=>{
         const box=make('article',null,'record');
         if(view==='submissions'){
-          box.append(make('strong',row.date),make('p',`提交时间：${formatTime(row.created_at)}`,'hint'));
+          box.append(make('strong',dateLabels(row.date)[0]));
           const list=make('ul',null,'record-dishes');for(const dish of row.dishes)list.append(make('li',dish.name));box.append(list);
-        }else box.append(make('strong',row.name),make('p',`出现 ${row.appearances} 次 · 最近菜单 ${row.last_date||'暂无'}`,'hint'));
+        }else{box.classList.add('dish-record');box.append(make('strong',row.name),make('span',`出现 ${row.appearances} 次`,'record-count'));}
         return box;
       });
-      result.replaceChildren(...(rows.length?rows:[make('p','没有找到记录。','hint')]));
+      result.replaceChildren(...(rows.length?rows:[make('p',view==='dishes'?'暂无菜品。':'暂无菜单记录。','status-message')]));
       pager(pagination,{page,total:data.total,onPage:next=>{page=next;refresh();}});
-    }catch{if(isCurrent()&&current===sequence){const retry=make('button','重新加载','check-button');retry.type='button';retry.addEventListener('click',refresh);result.replaceChildren(make('p','记录暂时无法读取，请稍后重试。','hint'),retry);}}
+    }catch{if(isCurrent()&&current===sequence){const retry=make('button','重试','check-button');retry.type='button';retry.addEventListener('click',refresh);result.replaceChildren(make('p','记录读取失败。','status-message'),retry);}}
+    finally{if(isCurrent()&&current===sequence)root.setAttribute('aria-busy','false');}
   }
-  submissions.addEventListener('click',()=>{view='submissions';page=0;refresh();});dishes.addEventListener('click',()=>{view='dishes';page=0;refresh();});
   refresh();
 }

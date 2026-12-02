@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>食堂菜库</title>
-  <link rel="stylesheet" href="style.css?v=20261202-4">
+  <link rel="stylesheet" href="style.css?v=20261202-5">
 </head>
 <body>
   <main id="menu-page">
@@ -19,35 +19,36 @@
     <div id="menu-results" aria-label="每日菜单" aria-busy="true"></div>
   </main>
   <main id="settings" class="settings-page" aria-labelledby="settings-title" hidden>
-    <header class="page-header"><h1 id="settings-title">设置</h1><button id="close-settings" class="check-button" type="button">返回菜库</button></header>
-    <section class="settings-section" aria-labelledby="admin-title">
-      <div class="section-heading"><h2 id="admin-title">管理员账户</h2><span id="admin-badge" class="badge">已锁定</span></div>
-      <p id="admin-message" class="hint" role="status"></p>
+    <header class="page-header"><h1 id="settings-title">设置</h1><div class="settings-actions"><button id="admin-logout" class="check-button" type="button" hidden>退出登录</button><button id="close-settings" class="check-button" type="button">返回菜库</button></div></header>
+    <section id="admin-account" class="settings-section" aria-labelledby="admin-title">
+      <h2 id="admin-title">管理员登录</h2>
+      <p id="admin-message" class="status-message" role="status"></p>
       <form id="admin-login" class="admin-login">
         <label>管理员邮箱<input id="admin-email" type="email" autocomplete="username" required></label>
         <label>密码<input id="admin-password" type="password" autocomplete="current-password" required></label>
-        <button class="check-button" type="submit">解锁设置</button>
+        <button class="check-button" type="submit">登录</button>
       </form>
-      <button id="admin-logout" class="check-button" type="button" hidden>锁定</button>
     </section>
     <div id="admin-protected" hidden>
       <nav class="settings-nav" aria-label="管理功能">
         <button class="settings-tab" data-panel="history" type="button" aria-pressed="true">菜单记录</button>
+        <button class="settings-tab" data-panel="dishes" type="button" aria-pressed="false">菜品汇总</button>
+        <button class="settings-tab" data-panel="billing" type="button" aria-pressed="false">账户账单</button>
         <button class="settings-tab" data-panel="system" type="button" aria-pressed="false">系统状态</button>
-        <button class="settings-tab" data-panel="billing" type="button" aria-pressed="false">账户与账单</button>
       </nav>
       <section class="settings-section" data-settings-panel="history" aria-label="菜单记录"><div id="admin-history"></div></section>
+      <section class="settings-section" data-settings-panel="dishes" aria-label="菜品汇总" hidden><div id="admin-dishes"></div></section>
       <section class="settings-section" data-settings-panel="system" aria-labelledby="system-title" hidden>
-        <div class="section-heading"><h2 id="system-title">数据库状态</h2><button id="system-refresh" class="check-button" type="button">重新检查</button></div>
+        <div class="section-heading"><h2 id="system-title">数据库连接</h2><button id="system-refresh" class="check-button" type="button">重新检查</button></div>
         <div id="admin-system" aria-live="polite"></div>
       </section>
       <section class="settings-section" data-settings-panel="billing" aria-labelledby="billing-title" hidden>
-        <div class="section-heading"><h2 id="billing-title">账户与账单</h2><button id="billing-refresh" class="check-button" type="button">刷新数据</button></div>
+        <div class="section-heading"><h2 id="billing-title">火山引擎</h2><button id="billing-refresh" class="check-button" type="button">刷新</button></div>
         <div id="admin-billing" aria-live="polite"></div>
       </section>
     </div>
   </main>
   <div id="notice" class="notice" role="status" aria-live="polite"></div>
-  <script type="module" src="script.js?v=20261202-4"></script>
+  <script type="module" src="script.js?v=20261202-5"></script>
 </body>
 </html>
