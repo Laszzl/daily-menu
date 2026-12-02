@@ -1,6 +1,6 @@
 import {api, headers, make, dishButton, stopSpeech} from './ui.js?v=20261202-3';
 import {validCalendarPage, dateLabels} from './data.mjs?v=20261202-3';
-import {todayISO,periodBounds,periodDates,periodTitle,shiftPeriod,addDays,weekdayIndex,shortDate} from './calendar.mjs?v=20261202-3';
+import {todayISO,periodBounds,periodDates,periodTitle,shiftPeriod,addDays,weekdayIndex} from './calendar.mjs?v=20261202-3';
 import './admin.js?v=20261202-3';
 
 const menuPage = document.querySelector('#menu-page'), settings = document.querySelector('#settings');
@@ -34,14 +34,14 @@ function renderSubmissions(day,root){
   }
 }
 function renderWeek(data){
-  const days=new Map(data.items.map(day=>[day.date,day])),grid=make('div',null,'week-grid');
+  const days=new Map(data.items.map(day=>[day.date,day])),sections=[];
   for(const value of periodDates('week',data.start_date)){
-    const box=make('section',null,'week-day'+(value===todayISO()?' is-today':'')),heading=make('header',null,'week-day-heading');
-    const weekday=make('h3',dateLabels(value)[1]),time=make('time',shortDate(value));time.dateTime=value;
-    heading.append(weekday,time);if(value===todayISO())heading.append(make('span','今天','today-badge'));
-    box.append(heading);renderSubmissions(days.get(value),box);grid.append(box);
+    const section=make('section',null,'menu-day'),heading=make('header',null,'date-heading'),title=make('h2');
+    const [label,weekday]=dateLabels(value),time=make('time',label);time.dateTime=value;
+    title.append(time);heading.append(title,make('span',weekday));section.append(heading);
+    renderSubmissions(days.get(value),section);sections.push(section);
   }
-  results.replaceChildren(grid);
+  results.replaceChildren(...sections);
 }
 function selectDay(value,focus=false){
   selected=value;stopSpeech();
