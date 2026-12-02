@@ -1,6 +1,6 @@
-import {api, headers, make, dishButton, pager, stopSpeech} from './ui.js?v=20261202-1';
-import {validMenuPage, lastPage, dateLabels} from './data.mjs?v=20261202-1';
-import './admin.js?v=20261202-1';
+import {api, headers, make, dishButton, pager, stopSpeech} from './ui.js?v=20261202-2';
+import {validMenuPage, lastPage, dateLabels} from './data.mjs?v=20261202-2';
+import './admin.js?v=20261202-2';
 
 const menuPage = document.querySelector('#menu-page'), settings = document.querySelector('#settings');
 const open = document.querySelector('#open-settings'), close = document.querySelector('#close-settings');

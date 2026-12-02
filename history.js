@@ -1,5 +1,5 @@
-import {make,formatTime,pager} from './ui.js?v=20261202-1';
-import {lastPage} from './data.mjs?v=20261202-1';
+import {make,formatTime,pager} from './ui.js?v=20261202-2';
+import {lastPage} from './data.mjs?v=20261202-2';
 export function renderHistory({root,rpc,isCurrent}) {
   let view='submissions',page=0,search='',sequence=0;
   const tabs=make('div',null,'view-switch'),submissions=make('button','提交历史','check-button'),dishes=make('button','菜品汇总','check-button');
