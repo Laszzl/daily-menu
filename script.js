@@ -1,171 +1,63 @@
-// Supabase's anon key is a public client identifier, not an administrative key.
-const api = 'https://br-sure-dodo-5b6229c3.supabase.aidap-global.cn-shanghai.volces.com/functions/v1/daily-menu-site';
-const anonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1wbGF0Zm9ybSIsInJvbGUiOiJhbm9uIiwiZXhwIjozNjkyODQ2MTc0fQ.2eImh6Dl-P3FXRBYzv278u1iPh3NEBfVntdPTYYhjT8';
-const headers = { authorization: `Bearer ${anonKey}` };
-const categories = document.querySelectorAll('.category');
-const grid = document.querySelector('.grid');
-const status = document.querySelector('#status');
-const pending = document.querySelector('#pending');
-const pendingGrid = document.querySelector('#pending-grid');
-const notice = document.querySelector('#notice');
-const settings = document.querySelector('#settings');
-const connectionBadge = document.querySelector('#connection-badge');
-const connectionDetail = document.querySelector('#connection-detail');
-const checkConnection = document.querySelector('#check-connection');
-const menuPage = document.querySelector('#menu-page');
-const openSettings = document.querySelector('#open-settings');
-const closeSettings = document.querySelector('#close-settings');
-let menuScrollY = 0;
-function showPage(isSettings) {
-  const wasSettings = !settings.hidden;
-  if (isSettings && !wasSettings) menuScrollY = window.scrollY;
-  settings.hidden = !isSettings;
-  menuPage.hidden = isSettings;
+import {api, headers, make, dishButton, pager, stopSpeech} from './ui.js?v=20261202-1';
+import {validMenuPage, lastPage, dateLabels} from './data.mjs?v=20261202-1';
+import './admin.js?v=20261202-1';
+
+const menuPage = document.querySelector('#menu-page'), settings = document.querySelector('#settings');
+const open = document.querySelector('#open-settings'), close = document.querySelector('#close-settings');
+let menuScroll = 0;
+function showPage() {
+  const isSettings = location.hash === '#settings', wasSettings = !settings.hidden;
+  if (isSettings && !wasSettings) menuScroll = window.scrollY;
+  settings.hidden = !isSettings; menuPage.hidden = isSettings;
   if (wasSettings && !isSettings) settings.dispatchEvent(new Event('settingsleave'));
-  window.scrollTo(0, isSettings ? 0 : menuScrollY);
-  (isSettings ? closeSettings : openSettings).focus({preventScroll:true});
+  stopSpeech(); window.scrollTo(0, isSettings ? 0 : menuScroll);
+  (isSettings ? close : open).focus({preventScroll:true});
 }
-openSettings.addEventListener('click', () => {
-  history.pushState({page:'settings'}, '', '#settings');
-  showPage(true);
-});
-closeSettings.addEventListener('click', () => {
+open.addEventListener('click', () => { history.pushState({page:'settings'}, '', '#settings'); showPage(); });
+close.addEventListener('click', () => {
   if (history.state?.page === 'settings') history.back();
-  else { history.replaceState(null, '', location.pathname + location.search); showPage(false); }
+  else { history.replaceState(null, '', location.pathname + location.search); showPage(); }
 });
-window.addEventListener('popstate', () => showPage(location.hash === '#settings'));
-if (location.hash === '#settings') showPage(true);
-checkConnection.addEventListener('click', () => load());
-function connectionState(state, detail) {
-  connectionBadge.textContent = state;
-  connectionBadge.classList.toggle('success', state === '可连接');
-  connectionBadge.classList.toggle('error', state === '连接失败');
-  connectionDetail.textContent = detail;
-  checkConnection.disabled = state === '检查中';
-}
-let filter = 'meat', noticeTimer, refreshTimer, refreshAttempts = 0, playbackRequest = 0;
-const categoryPositions = new Map();
-const imageLoaders = new WeakMap();
-const imageObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    imageObserver.unobserve(entry.target);
-    imageLoaders.get(entry.target)?.();
-  }
-}, {rootMargin: '200px'}) : null;
-function announce(message) { notice.textContent = message; notice.classList.add('visible'); clearTimeout(noticeTimer); noticeTimer = setTimeout(() => notice.classList.remove('visible'), 3000); }
-function applyFilter() {
-  let shown = 0;
-  grid.querySelectorAll('.card').forEach(card => {
-    card.hidden = card.dataset.category !== filter;
-    if (!card.hidden) shown++;
-    if (!imageObserver && !card.hidden) imageLoaders.get(card)?.();
-  });
-  if (!imageObserver && !pending.hidden) pendingGrid.querySelectorAll('.card').forEach(card => imageLoaders.get(card)?.());
-  status.textContent = shown ? '' : '这个分类还没有菜品';
-  status.hidden = shown > 0;
-}
-function selectCategory(next) {
-  if (next === filter) return;
-  categoryPositions.set(filter, window.scrollY);
-  filter = next;
-  categories.forEach(item => { const selected = item.dataset.filter === filter; item.classList.toggle('selected', selected); item.setAttribute('aria-pressed', String(selected)); });
-  if (status.textContent !== '正在加载菜库…') applyFilter();
-  window.scrollTo(0, categoryPositions.get(filter) ?? 0);
-}
-categories.forEach(button => button.addEventListener('click', () => selectCategory(button.dataset.filter)));
-let swipeStart = null;
-menuPage.addEventListener('touchstart', event => {
-  if (event.touches.length !== 1) { swipeStart = null; return; }
-  const touch = event.touches[0];
-  swipeStart = {x: touch.clientX, y: touch.clientY};
-}, {passive: true});
-menuPage.addEventListener('touchcancel', () => { swipeStart = null; });
-menuPage.addEventListener('touchend', event => {
-  if (!swipeStart || event.changedTouches.length !== 1) { swipeStart = null; return; }
-  const touch = event.changedTouches[0];
-  const dx = touch.clientX - swipeStart.x, dy = touch.clientY - swipeStart.y;
-  swipeStart = null;
-  if (Math.abs(dx) < 60 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
-  const index = Array.from(categories).findIndex(button => button.dataset.filter === filter);
-  const next = categories[index + (dx < 0 ? 1 : -1)];
-  if (!next) return;
-  if (event.cancelable) event.preventDefault();
-  selectCategory(next.dataset.filter);
-}, {passive: false});
-async function mediaUrl(id, kind) {
-  const url = `${api}?id=${encodeURIComponent(id)}&kind=${kind}`;
-  const response = await fetch(url, {headers, cache:'no-store', signal:AbortSignal.timeout(30000)});
-  if (!response.ok) throw new Error('media unavailable');
-  return URL.createObjectURL(await response.blob());
-}
-function makeCard(dish) {
-  const card = document.createElement('button'); card.type = 'button'; card.className = 'card';
-  card.dataset.category = dish.category; card.setAttribute('aria-label', `播放菜名：${dish.name}`);
-  const visual = document.createElement('div'); visual.className = 'card-visual'; visual.setAttribute('aria-hidden','true');
-  const placeholder = document.createElement('span'); placeholder.className = 'placeholder'; placeholder.textContent = '暂无图片'; visual.append(placeholder);
-  const imageId = Number.isSafeInteger(dish.image_id) && dish.image_id > 0 ? dish.image_id : dish.id;
-  if (dish.image) {
-    let started = false;
-    placeholder.textContent = '图片加载中…';
-    imageLoaders.set(card, () => {
-      if (started) return;
-      started = true;
-      mediaUrl(imageId, 'image').then(url => {
-        const img = document.createElement('img'); img.alt = '';
-        img.onload = () => { placeholder.remove(); URL.revokeObjectURL(url); };
-        img.onerror = () => { placeholder.textContent = '暂无图片'; img.remove(); URL.revokeObjectURL(url); };
-        img.src = url; visual.append(img);
-      }).catch(() => { placeholder.textContent = '暂无图片'; });
-    });
-    if (imageObserver) imageObserver.observe(card);
-  }
-  const info = document.createElement('span'); info.className = 'card-info';
-  const name = document.createElement('span'); name.className = 'card-name'; name.textContent = dish.name;
-  const play = document.createElement('span'); play.className = 'play'; play.setAttribute('aria-hidden','true');
-  play.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4h3l4 3V7l-4 3H4ZM15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  info.append(name, play); card.append(visual, info);
-  card.addEventListener('click', () => {
-    const request = ++playbackRequest;
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-      announce('当前浏览器不支持系统语音');
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(dish.name);
-      utterance.lang = 'zh-CN';
-      utterance.onerror = event => {
-        if (request === playbackRequest && !['canceled', 'interrupted'].includes(event.error)) announce('语音播放失败，请检查手机声音并重试');
-      };
-      window.speechSynthesis.speak(utterance);
-    } catch { announce('语音播放失败，请检查手机声音并重试'); }
-  });
-  return card;
-}
-async function load() {
-  status.hidden = false; status.textContent = '正在加载菜库…';
-  connectionState('检查中', '正在读取菜库…');
+window.addEventListener('popstate', showPage);
+if (location.hash === '#settings') showPage();
+const results = document.querySelector('#menu-results'), status = document.querySelector('#status');
+const pagination = document.querySelector('#menu-pagination');
+let page = 0, search = '', sequence = 0, controller;
+async function load(scroll = false) {
+  const current = ++sequence; controller?.abort(); controller = new AbortController();
+  stopSpeech(); results.replaceChildren(); results.setAttribute('aria-busy','true');
+  status.hidden = false; status.textContent = '正在加载菜单…'; pagination.hidden = true;
   try {
-    const response = await fetch(api, {headers, signal: AbortSignal.timeout(20000)});
-    if (!response.ok) throw new Error('unavailable');
-    const dishes = await response.json();
-    if (!Array.isArray(dishes)) throw new Error('invalid data');
-    const valid = dishes.filter(d => Number.isSafeInteger(d.id) && d.id > 0 && typeof d.name === 'string');
-    connectionState('可连接', `菜库读取成功 · ${new Date().toLocaleString('zh-CN', { hour12: false })}`);
-    imageObserver?.disconnect();
-    grid.replaceChildren(...valid.filter(d => ['meat', 'vegetable', 'soup'].includes(d.category)).map(makeCard));
-    const uncertain = valid.filter(d => !['meat', 'vegetable', 'soup'].includes(d.category));
-    pendingGrid.replaceChildren(...uncertain.map(makeCard));
-    pending.hidden = uncertain.length === 0;
-    applyFilter();
-    clearTimeout(refreshTimer);
-    if (valid.some(d => d.class_pending) && refreshAttempts++ < 5) refreshTimer = setTimeout(load, 12000);
-    else if (!valid.some(d => d.class_pending)) refreshAttempts = 0;
+    const url = new URL(api,location.href); url.searchParams.set('page', String(page)); url.searchParams.set('search', search);
+    const response = await fetch(url, {headers,cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])});
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    if (current !== sequence) return;
+    if (!validMenuPage(data)) throw new Error();
+    if (page > lastPage(data.total)) { page = lastPage(data.total); return load(scroll); }
+    for (const day of data.items) {
+      const section = make('section', null, 'menu-day');
+      const heading = make('header', null, 'date-heading'), title = make('h2');
+      const [label, weekday] = dateLabels(day.date), time = make('time', label); time.dateTime = day.date;
+      title.append(time); heading.append(title, make('span', weekday)); section.append(heading);
+      for (const [index, submission] of day.submissions.entries()) {
+        const meal = make('div', null, 'menu-submission');
+        if (day.submissions.length > 1) meal.append(make('p', `第 ${day.submissions.length - index} 次提交`, 'submission-label'));
+        const list = make('div', null, 'dish-list'); list.append(...submission.dishes.map(dishButton));
+        meal.append(list); section.append(meal);
+      }
+      results.append(section);
+    }
+    status.textContent = search ? '没有找到匹配的菜单。' : '还没有菜单记录。'; status.hidden = data.items.length > 0;
+    pager(pagination, {page,total:data.total,unit:'个日期',onPage:next => {page=next;load(true);}});
+    if (scroll) window.scrollTo({top:0,behavior:'instant'});
   } catch {
-    connectionState('连接失败', '未能读取菜库，请检查网络后重试。无法仅凭此判断数据库是否休眠。');
-    status.replaceChildren(document.createTextNode('菜库暂时无法加载，请稍后重试。 '));
-    const retry = document.createElement('button'); retry.className = 'retry'; retry.textContent = '重新加载'; retry.addEventListener('click', load); status.append(retry);
-  }
+    if (current !== sequence) return;
+    status.replaceChildren(make('span','菜单暂时无法加载，请稍后重试。 '));
+    const retry = make('button','重新加载','text-button'); retry.type='button'; retry.addEventListener('click',()=>load()); status.append(retry);
+  } finally { if (current === sequence) results.setAttribute('aria-busy','false'); }
 }
+ document.querySelector('#menu-search').addEventListener('submit',event => {
+  event.preventDefault(); search=document.querySelector('#menu-query').value.trim(); page=0; load();
+});
 load();
