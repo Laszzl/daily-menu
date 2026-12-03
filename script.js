@@ -78,9 +78,11 @@ function move(direction){try{const value=shiftPeriod(view,anchor,direction);peri
 async function load(focus=false){
   const current=++sequence;controller?.abort();controller=new AbortController();currentData=null;stopSpeech();
   weekButton.setAttribute('aria-pressed',String(view==='week'));monthButton.setAttribute('aria-pressed',String(view==='month'));
-  const unit=view==='week'?'周':'月';previous.textContent='上一'+unit;next.textContent='下一'+unit;today.textContent='回到本'+unit;
+  const unit=view==='week'?'周':'月';
+  for(const [button,label] of [[previous,'上一'+unit],[next,'下一'+unit]]){button.querySelector('span').textContent=label;button.setAttribute('aria-label',label);button.title=label;}
   const currentPeriod=periodBounds(view,todayISO()).start===periodBounds(view,anchor).start;
-  today.hidden=currentPeriod;weekSelect.hidden=view!=='week';title.hidden=view==='week';title.textContent=periodTitle(view,anchor);
+  today.disabled=currentPeriod;today.textContent=(currentPeriod?'已在本':'回到本')+unit;
+  weekSelect.hidden=view!=='week';title.hidden=view==='week';title.textContent=periodTitle(view,anchor);
   weekText.textContent=weekLabel(anchor);weekSelect.setAttribute('aria-label',`选择周，当前${weekText.textContent}`);
   previous.disabled=next.disabled=true;results.replaceChildren();results.setAttribute('aria-busy','true');status.hidden=false;status.textContent='正在加载菜单…';
   try{
