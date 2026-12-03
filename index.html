@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>食堂菜库</title>
-  <link rel="stylesheet" href="style.css?v=20261203-3">
+  <link rel="stylesheet" href="style.css?v=20261203-5">
 </head>
 <body>
   <main id="menu-page">
@@ -15,7 +15,7 @@
       <div class="period-controls">
         <div class="period-navigation" aria-label="切换日期">
           <button id="period-previous" class="check-button period-step" type="button" aria-label="上一周" title="上一周"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 6-6 6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>上一周</span></button>
-          <button id="week-select" class="check-button week-select" type="button" aria-haspopup="dialog" aria-controls="week-picker" aria-expanded="false"><span id="week-label">本周</span></button>
+          <button id="week-select" class="week-select" type="button" aria-haspopup="dialog" aria-controls="week-picker" aria-expanded="false"><span id="week-label">本周</span></button>
           <h2 id="period-title" class="period-title" hidden></h2>
           <button id="period-next" class="check-button period-step" type="button" aria-label="下一周" title="下一周"><span>下一周</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m10 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
@@ -24,15 +24,15 @@
     <p id="status" class="status" role="status">正在加载菜单…</p>
     <div id="menu-results" aria-label="每日菜单" aria-busy="true"></div>
   </main>
-  <dialog id="week-picker" class="week-picker" aria-labelledby="week-picker-title" aria-describedby="week-picker-hint">
+  <dialog id="week-picker" class="week-picker" aria-labelledby="week-picker-title">
     <header class="week-picker-heading"><h2 id="week-picker-title">选择周</h2><button id="week-picker-close" class="check-button" type="button" aria-label="关闭选择周">×</button></header>
-    <p id="week-picker-hint">点选一行，查看该周菜单</p>
     <div class="week-picker-navigation"><button id="week-picker-previous" class="check-button" type="button" aria-label="选择周：上一月">‹</button><h3 id="week-picker-month" aria-live="polite"></h3><button id="week-picker-next" class="check-button" type="button" aria-label="选择周：下一月">›</button></div>
     <div class="week-picker-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
     <div id="week-picker-rows" class="week-picker-rows" aria-label="按周选择"></div>
+    <button id="week-picker-today" class="check-button week-picker-today" type="button">回到本周</button>
   </dialog>
   <main id="settings" class="settings-page" aria-labelledby="settings-title" hidden>
-    <header class="page-header"><h1 id="settings-title">设置</h1><div class="settings-actions"><button id="admin-logout" class="check-button" type="button" hidden>退出登录</button><button id="close-settings" class="check-button" type="button">返回菜库</button></div></header>
+    <header class="page-header"><h1 id="settings-title" tabindex="-1">设置</h1><div class="settings-actions"><button id="admin-logout" class="check-button" type="button" hidden>退出登录</button><button id="close-settings" class="check-button" type="button">返回菜库</button></div></header>
     <section id="admin-account" class="settings-section" aria-labelledby="admin-title">
       <h2 id="admin-title">管理员登录</h2>
       <p id="admin-message" class="status-message" role="status"></p>
@@ -62,6 +62,6 @@
     </div>
   </main>
   <div id="notice" class="notice" role="status" aria-live="polite"></div>
-  <script type="module" src="script.js?v=20261203-3"></script>
+  <script type="module" src="script.js?v=20261203-6"></script>
 </body>
 </html>

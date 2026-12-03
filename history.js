@@ -1,13 +1,13 @@
-import {make,pager} from './ui.js?v=20261202-5';
+import {make,pager} from './ui.js?v=20261203-6';
 import {lastPage,dateLabels} from './data.mjs?v=20261202-5';
 export function renderHistory({root,view='submissions',rpc,isCurrent}) {
   let page=0,sequence=0;
   const result=make('div');result.setAttribute('aria-live','polite');
-  const pagination=make('nav',null,'pagination');pagination.setAttribute('aria-label','历史分页');
+  const pagination=make('nav',null,'pagination');pagination.hidden=true;pagination.setAttribute('aria-label','历史分页');
   root.replaceChildren(result,pagination);
   async function refresh() {
     const current=++sequence;root.setAttribute('aria-busy','true');
-    pagination.hidden=true;result.replaceChildren(make('p','正在读取…','status-message'));
+    if(!result.hasChildNodes())result.append(make('p','正在读取…','status-message'));
     try {
       const data=await rpc('menu_site_admin_records',{p_view:view,p_page:page});
       if(!isCurrent()||current!==sequence)return;

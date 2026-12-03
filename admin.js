@@ -1,5 +1,5 @@
-import {projectBase,anonKey,make,formatTime} from './ui.js?v=20261202-5';
-import {renderHistory} from './history.js?v=20261202-5';
+import {projectBase,anonKey,make,formatTime} from './ui.js?v=20261203-6';
+import {renderHistory} from './history.js?v=20261203-6';
 import {renderBilling} from './billing.js?v=20261202-5';
 const $=selector=>document.querySelector(selector),account=$('#admin-account'),login=$('#admin-login'),password=$('#admin-password'),message=$('#admin-message'),protectedRoot=$('#admin-protected');
 const tabs=[...document.querySelectorAll('.settings-tab')],panels=[...document.querySelectorAll('[data-settings-panel]')];
@@ -49,7 +49,7 @@ login.addEventListener('submit',async event=>{
     if(!response.ok){lock(response.status===429?'尝试次数过多，请稍后重试。':'登录失败，请检查账号和密码。');return;}
     const session=await response.json();if(current!==generation)return;if(typeof session.access_token!=='string')throw new Error();token=session.access_token;
     if(await rpc('menu_site_admin_check')!==true)throw new Error();if(current!==generation)return;
-    account.hidden=true;$('#admin-logout').hidden=false;message.textContent='';protectedRoot.hidden=false;selectPanel('history');tabs[0].focus();
+    account.hidden=true;$('#admin-logout').hidden=false;message.textContent='';protectedRoot.hidden=false;selectPanel('history');$('#settings-title').focus({preventScroll:true});
   }catch{if(current===generation)lock('暂时无法解锁，请检查网络后重试。');}
   finally{if(current===generation){password.value='';button.disabled=false;button.textContent='登录';}}
 });

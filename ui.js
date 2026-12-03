@@ -21,9 +21,10 @@ export function dishButton(dish) {
   });return button;
 }
 export function pager(root,{page,total,unit='条',onPage}) {
-  root.replaceChildren();root.hidden=total<=20;if(total<=20)return;
-  const previous=make('button','上一页','check-button'),next=make('button','下一页','check-button');previous.type=next.type='button';
+  root.hidden=total<=20;if(total<=20)return;
+  if(!root.firstElementChild){const previous=make('button','上一页','check-button'),label=make('span'),next=make('button','下一页','check-button');previous.type=next.type='button';root.append(previous,label,next);}
+  const [previous,label,next]=root.children;
   previous.disabled=page===0;next.disabled=(page+1)*20>=total;
-  previous.addEventListener('click',()=>onPage(page-1));next.addEventListener('click',()=>onPage(page+1));
-  root.append(previous,make('span',`第 ${page+1} 页 · 共 ${total} ${unit}`),next);
+  previous.onclick=()=>onPage(page-1);next.onclick=()=>onPage(page+1);
+  label.textContent=`第 ${page+1} 页 · 共 ${total} ${unit}`;
 }

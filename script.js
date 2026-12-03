@@ -1,8 +1,8 @@
-import {api, headers, make, dishButton, stopSpeech} from './ui.js?v=20261202-5';
+import {api, headers, make, dishButton, stopSpeech} from './ui.js?v=20261203-6';
 import {validCalendarPage, dateLabels} from './data.mjs?v=20261202-5';
 import {todayISO,periodBounds,periodDates,periodTitle,shiftPeriod,addDays,weekdayIndex,weekLabel} from './calendar.mjs?v=20261203-1';
-import {initWeekPicker} from './week-picker.js?v=20261203-3';
-import './admin.js?v=20261202-5';
+import {initWeekPicker} from './week-picker.js?v=20261203-5';
+import './admin.js?v=20261203-6';
 
 const menuPage = document.querySelector('#menu-page'), settings = document.querySelector('#settings');
 const open = document.querySelector('#open-settings'), close = document.querySelector('#close-settings');
@@ -13,7 +13,7 @@ function showPage() {
   settings.hidden = !isSettings; menuPage.hidden = isSettings;
   if (wasSettings && !isSettings) settings.dispatchEvent(new Event('settingsleave'));
   stopSpeech(); window.scrollTo(0, isSettings ? 0 : menuScroll);
-  (isSettings ? close : open).focus({preventScroll:true});
+  (isSettings ? document.querySelector('#settings-title') : open).focus({preventScroll:true});
 }
 open.addEventListener('click', () => { history.pushState({page:'settings'}, '', '#settings'); showPage(); });
 close.addEventListener('click', () => {
@@ -48,7 +48,16 @@ function renderWeek(data){
 function selectDay(value,focus=false){
   anchor=selected=value;stopSpeech();
   if(value<currentData.start_date||value>currentData.end_date){anchor=value;load(focus);return;}
-  renderMonth(currentData,focus);
+  updateMonthSelection(currentData,focus);
+}
+function updateMonthSelection(data,focus=false){
+  const days=new Map(data.items.map(day=>[day.date,day]));
+  for(const button of results.querySelectorAll('.month-day')){
+    const active=button.dataset.date===selected;button.setAttribute('aria-pressed',String(active));button.tabIndex=active?0:-1;
+  }
+  const detail=results.querySelector('.month-detail'),heading=make('header',null,'date-heading'),h=make('h2');
+  const [label,weekday]=dateLabels(selected),time=make('time',label);time.dateTime=selected;h.append(time);heading.append(h,make('span',weekday));detail.replaceChildren(heading);renderSubmissions(days.get(selected),detail);
+  if(focus)results.querySelector(`[data-date="${selected}"]`)?.focus({preventScroll:true});
 }
 function renderMonth(data,focus=false){
   const days=new Map(data.items.map(day=>[day.date,day])),container=make('div'),grid=make('div',null,'month-grid');grid.setAttribute('aria-label',periodTitle('month',data.start_date));
@@ -68,10 +77,7 @@ function renderMonth(data,focus=false){
       if(amount===undefined)return;event.preventDefault();try{selectDay(addDays(value,amount),true);}catch{}
     });grid.append(button);
   }
-  const detail=make('section',null,'month-detail'),heading=make('header',null,'date-heading'),h=make('h2');
-  const [label,weekday]=dateLabels(selected),time=make('time',label);time.dateTime=selected;h.append(time);heading.append(h,make('span',weekday));detail.append(heading);renderSubmissions(days.get(selected),detail);
-  container.append(grid,detail);results.replaceChildren(container);
-  if(focus)results.querySelector(`[data-date="${selected}"]`)?.focus({preventScroll:true});
+  container.append(grid,make('section',null,'month-detail'));results.replaceChildren(container);updateMonthSelection(data,focus);
 }
 function setView(value){if(value===view)return;view=value;anchor=selected||anchor;load();}
 function move(direction){try{const value=shiftPeriod(view,anchor,direction);periodBounds(view,value);anchor=selected=value;load();}catch{}}
@@ -83,7 +89,8 @@ async function load(focus=false){
   const currentPeriod=periodBounds(view,todayISO()).start===periodBounds(view,anchor).start;
   weekSelect.hidden=view!=='week';title.hidden=view==='week';title.textContent=periodTitle(view,anchor);
   weekText.textContent=weekLabel(anchor);weekSelect.setAttribute('aria-label',`选择周，当前${weekText.textContent}`);
-  previous.disabled=next.disabled=true;results.replaceChildren();results.setAttribute('aria-busy','true');status.hidden=false;status.textContent='正在加载菜单…';
+  for(const [button,direction] of [[previous,-1],[next,1]]){try{periodBounds(view,shiftPeriod(view,anchor,direction));button.disabled=false;}catch{button.disabled=true;}}
+  results.replaceChildren();results.setAttribute('aria-busy','true');status.hidden=false;status.textContent='正在加载菜单…';
   try{
     const url=new URL(api,location.href);url.searchParams.set('view',view);url.searchParams.set('date',anchor);
     const response=await fetch(url,{headers,cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])});
@@ -94,7 +101,7 @@ async function load(focus=false){
     if(view==='week')renderWeek(data);else renderMonth(data,focus);
     status.textContent=`${currentPeriod?'本':'该'}${unit}暂无菜单。`;status.hidden=view==='week'?data.items.some(day=>weekdayIndex(day.date)<5):data.items.length>0;
   }catch{if(current===sequence){const retry=make('button','重新加载','text-button');retry.type='button';retry.addEventListener('click',()=>load());status.hidden=false;status.replaceChildren(make('span','菜单暂时无法加载，请稍后重试。 '),retry);}}
-  finally{if(current===sequence){results.setAttribute('aria-busy','false');for(const [button,direction] of [[previous,-1],[next,1]]){try{periodBounds(view,shiftPeriod(view,anchor,direction));button.disabled=false;}catch{button.disabled=true;}}}}
+  finally{if(current===sequence)results.setAttribute('aria-busy','false');}
 }
 weekButton.addEventListener('click',()=>setView('week'));monthButton.addEventListener('click',()=>setView('month'));
 previous.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
