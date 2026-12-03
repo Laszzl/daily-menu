@@ -19,11 +19,22 @@ export function periodBounds(view,value){
 export function periodDates(view,value){const {start,end}=periodBounds(view,value),items=[];let current=start;while(current<=end){items.push(current);if(current===end)break;current=addDays(current,1);}return items;}
 export function shiftPeriod(view,value,direction){
   if(view==='week')return addDays(value,direction*7);
-  const d=date(value);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+direction);return iso(d);
+  const d=date(value),day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+direction);
+  const last=new Date(d);last.setUTCMonth(last.getUTCMonth()+1);last.setUTCDate(0);d.setUTCDate(Math.min(day,last.getUTCDate()));return iso(d);
 }
 export function shortDate(value){const d=date(value);return `${d.getUTCMonth()+1}月${d.getUTCDate()}日`;}
 export function periodTitle(view,value){
-  const {start,end}=periodBounds(view,value),[y,m,d]=start.split('-').map(Number),[ey,em,ed]=end.split('-').map(Number);
-  if(view==='month')return `${y}年${m}月`;
-  return `${y}年${m}月${d}日 — ${ey!==y?ey+'年':''}${em!==m||ey!==y?em+'月':''}${ed}日`;
+  if(view==='month'){const d=date(value);return `${d.getUTCFullYear()}年${d.getUTCMonth()+1}月`;}
+  const thursday=date(addDays(value,3-weekdayIndex(value))),year=thursday.getUTCFullYear();
+  const first=date(`${String(year).padStart(4,'0')}-01-01`),week=Math.ceil(((thursday-first)/86400000+1)/7);
+  return `${year}年第${week}周`;
+}
+export function weekLabel(value,current=todayISO()){
+  const distance=(date(periodBounds('week',value).start)-date(periodBounds('week',current).start))/604800000;
+  return ({[-1]:'上周',0:'本周',1:'下周'})[distance]||periodTitle('week',value);
+}
+export function monthWeeks(value){
+  const {start,end}=periodBounds('month',value),weeks=[];
+  for(let monday=periodBounds('week',start).start;monday<=end;monday=addDays(monday,7))weeks.push(periodDates('week',monday));
+  return weeks;
 }

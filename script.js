@@ -1,6 +1,7 @@
 import {api, headers, make, dishButton, stopSpeech} from './ui.js?v=20261202-5';
 import {validCalendarPage, dateLabels} from './data.mjs?v=20261202-5';
-import {todayISO,periodBounds,periodDates,periodTitle,shiftPeriod,addDays,weekdayIndex} from './calendar.mjs?v=20261202-5';
+import {todayISO,periodBounds,periodDates,periodTitle,shiftPeriod,addDays,weekdayIndex,weekLabel} from './calendar.mjs?v=20261203-1';
+import {initWeekPicker} from './week-picker.js?v=20261203-1';
 import './admin.js?v=20261202-5';
 
 const menuPage = document.querySelector('#menu-page'), settings = document.querySelector('#settings');
@@ -24,6 +25,7 @@ if (location.hash === '#settings') showPage();
 const results=document.querySelector('#menu-results'),status=document.querySelector('#status'),title=document.querySelector('#period-title');
 const weekButton=document.querySelector('#view-week'),monthButton=document.querySelector('#view-month');
 const previous=document.querySelector('#period-previous'),next=document.querySelector('#period-next'),today=document.querySelector('#period-today');
+const weekSelect=document.querySelector('#week-select'),weekText=document.querySelector('#week-label');
 let view='week',anchor=todayISO(),selected=anchor,sequence=0,controller,currentData=null;
 function renderSubmissions(day,root){
   if(!day){root.append(make('p','暂无菜单','no-menu'));return;}
@@ -44,7 +46,7 @@ function renderWeek(data){
   results.replaceChildren(...sections);
 }
 function selectDay(value,focus=false){
-  selected=value;stopSpeech();
+  anchor=selected=value;stopSpeech();
   if(value<currentData.start_date||value>currentData.end_date){anchor=value;load(focus);return;}
   renderMonth(currentData,focus);
 }
@@ -72,11 +74,14 @@ function renderMonth(data,focus=false){
   if(focus)results.querySelector(`[data-date="${selected}"]`)?.focus({preventScroll:true});
 }
 function setView(value){if(value===view)return;view=value;anchor=selected||anchor;load();}
-function move(direction){try{anchor=shiftPeriod(view,anchor,direction);selected=view==='month'?'':anchor;load();}catch{}}
+function move(direction){try{const value=shiftPeriod(view,anchor,direction);periodBounds(view,value);anchor=selected=value;load();}catch{}}
 async function load(focus=false){
   const current=++sequence;controller?.abort();controller=new AbortController();currentData=null;stopSpeech();
   weekButton.setAttribute('aria-pressed',String(view==='week'));monthButton.setAttribute('aria-pressed',String(view==='month'));
-  const unit=view==='week'?'周':'月';previous.textContent='上一'+unit;next.textContent='下一'+unit;today.textContent='本'+unit;title.textContent=periodTitle(view,anchor);
+  const unit=view==='week'?'周':'月';previous.textContent='上一'+unit;next.textContent='下一'+unit;today.textContent='回到本'+unit;
+  const currentPeriod=periodBounds(view,todayISO()).start===periodBounds(view,anchor).start;
+  today.hidden=currentPeriod;weekSelect.hidden=view!=='week';title.hidden=view==='week';title.textContent=periodTitle(view,anchor);
+  weekText.textContent=weekLabel(anchor);weekSelect.setAttribute('aria-label',`选择周，当前${weekText.textContent}`);
   previous.disabled=next.disabled=true;results.replaceChildren();results.setAttribute('aria-busy','true');status.hidden=false;status.textContent='正在加载菜单…';
   try{
     const url=new URL(api,location.href);url.searchParams.set('view',view);url.searchParams.set('date',anchor);
@@ -84,12 +89,13 @@ async function load(focus=false){
     if(!response.ok)throw new Error();const data=await response.json();if(current!==sequence)return;
     const expected=periodBounds(view,anchor);
     if(!validCalendarPage(data)||data.view!==view||data.start_date!==expected.start||data.end_date!==expected.end)throw new Error();currentData=data;
-    if(!selected||selected<data.start_date||selected>data.end_date)selected=data.items[0]?.date||data.start_date;
+    if(!selected||selected<data.start_date||selected>data.end_date)selected=anchor;
     if(view==='week')renderWeek(data);else renderMonth(data,focus);
-    status.textContent=`本${unit}暂无菜单。`;status.hidden=view==='week'?data.items.some(day=>weekdayIndex(day.date)<5):data.items.length>0;
+    status.textContent=`${currentPeriod?'本':'该'}${unit}暂无菜单。`;status.hidden=view==='week'?data.items.some(day=>weekdayIndex(day.date)<5):data.items.length>0;
   }catch{if(current===sequence){const retry=make('button','重新加载','text-button');retry.type='button';retry.addEventListener('click',()=>load());status.hidden=false;status.replaceChildren(make('span','菜单暂时无法加载，请稍后重试。 '),retry);}}
   finally{if(current===sequence){results.setAttribute('aria-busy','false');for(const [button,direction] of [[previous,-1],[next,1]]){try{periodBounds(view,shiftPeriod(view,anchor,direction));button.disabled=false;}catch{button.disabled=true;}}}}
 }
 weekButton.addEventListener('click',()=>setView('week'));monthButton.addEventListener('click',()=>setView('month'));
 previous.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));today.addEventListener('click',()=>{anchor=selected=todayISO();load();});
+initWeekPicker({trigger:weekSelect,getDate:()=>anchor,onSelect:value=>{if(periodBounds('week',value).start===periodBounds('week',anchor).start)return;anchor=selected=value;load();}});
 load();
