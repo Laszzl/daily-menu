@@ -38,7 +38,6 @@ export function initWeekPicker({trigger,getDate,onSelect}){
   });
   for(const [button,direction] of [[previous,-1],[next,1]])button.addEventListener('click',()=>{month=shiftPeriod('month',month,direction);render();});
   document.querySelector('#week-picker-close').addEventListener('click',()=>dialog.close());
-  document.querySelector('#week-picker-today').addEventListener('click',()=>choose(todayISO()));
   dialog.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');trigger.focus({preventScroll:true});});
   dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
 }
