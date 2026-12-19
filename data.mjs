@@ -1,4 +1,4 @@
-import {isISODate,periodBounds} from './calendar.mjs?v=20261219-1';
+import {isISODate,periodBounds} from './calendar.mjs?v=20261219-2';
 export function validCalendarPage(data){
   if(!data||!['week','month'].includes(data.view)||!isISODate(data.start_date)||!isISODate(data.end_date)||!Array.isArray(data.items))return false;
   const bounds=periodBounds(data.view,data.start_date);
@@ -10,12 +10,4 @@ export function dateLabels(value) {
   const date = new Date(`${value}T12:00:00+08:00`);
   return [new Intl.DateTimeFormat('zh-CN', {timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric'}).format(date),
     new Intl.DateTimeFormat('zh-CN', {timeZone:'Asia/Shanghai',weekday:'long'}).format(date)];
-}
-export function money(value, field = 'available') {
-  if (value?.status === 'not_configured') return '未接入';
-  if (value?.status !== 'ok') return '暂时无法读取';
-  if (field === 'amount' && value.amount === null) return '暂无账单';
-  const amount = value[field];
-  if (typeof amount !== 'string' || !/^-?\d+(?:\.\d+)?$/.test(amount) || !Number.isFinite(Number(amount)) || !['CNY','USD','JPY'].includes(value.currency)) return '暂时无法读取';
-  return new Intl.NumberFormat('zh-CN', {style:'currency',currency:value.currency,minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(amount));
 }

@@ -1,5 +1,5 @@
-import {make} from './ui.js?v=20261219-1';
-import {todayISO,periodBounds,periodTitle,shiftPeriod,addDays,monthWeeks} from './calendar.mjs?v=20261219-1';
+import {make} from './ui.js?v=20261219-2';
+import {todayISO,periodBounds,periodTitle,shiftPeriod,addDays,monthWeeks} from './calendar.mjs?v=20261219-2';
 
 export function initWeekPicker({trigger,getDate,onSelect}){
   const dialog=document.querySelector('#week-picker'),rows=document.querySelector('#week-picker-rows');
