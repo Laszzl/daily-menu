@@ -1,6 +1,6 @@
 // Public client identifier; administrative credentials remain on the server.
-export const api = 'https://br-sure-dodo-5b6229c3.supabase.aidap-global.cn-shanghai.volces.com/functions/v1/daily-menu-site';
-export const anonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1wbGF0Zm9ybSIsInJvbGUiOiJhbm9uIiwiZXhwIjozNjkyODQ2MTc0fQ.2eImh6Dl-P3FXRBYzv278u1iPh3NEBfVntdPTYYhjT8';
+export const api = 'https://glnkkvnnelzcetvnkpvn.supabase.co/functions/v1/daily-menu-site';
+export const anonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdsbmtrdm5uZWx6Y2V0dm5rcHZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NjAwMDgsImV4cCI6MjExMzIzNjAwOH0.XFg_IeQmYJFE1pCOKv9gY8tGN-ipdKVEM1iDdmOLIwo';
 export const projectBase = api.replace('/functions/v1/daily-menu-site','');
 export const headers = {authorization:`Bearer ${anonKey}`,apikey:anonKey};
 export const make = (tag,text,cls) => {const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};

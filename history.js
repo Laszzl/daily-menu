@@ -1,5 +1,5 @@
-import {make,pager} from './ui.js?v=20261203-6';
-import {lastPage,dateLabels} from './data.mjs?v=20261202-5';
+import {make,pager} from './ui.js?v=20261219-1';
+import {lastPage,dateLabels} from './data.mjs?v=20261219-1';
 export function renderHistory({root,view='submissions',rpc,isCurrent}) {
   let page=0,sequence=0;
   const result=make('div');result.setAttribute('aria-live','polite');

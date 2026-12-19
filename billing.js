@@ -1,5 +1,5 @@
-import {make} from './ui.js?v=20261202-5';
-import {money} from './data.mjs?v=20261202-5';
+import {make} from './ui.js?v=20261219-1';
+import {money} from './data.mjs?v=20261219-1';
 export function renderBilling(root,data){
   const balance=money(data?.volc),summary=make('div',null,'balance-summary'),alerts=make('div');
   summary.append(make('p','可用余额'),make('strong',balance,'billing-amount'+(['未接入','暂时无法读取'].includes(balance)?' unavailable':'')));
