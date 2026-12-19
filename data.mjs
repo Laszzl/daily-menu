@@ -1,4 +1,4 @@
-import {isISODate,periodBounds} from './calendar.mjs?v=20261219-2';
+import {isISODate,periodBounds} from './calendar.mjs?v=20261219-3';
 export function validCalendarPage(data){
   if(!data||!['week','month'].includes(data.view)||!isISODate(data.start_date)||!isISODate(data.end_date)||!Array.isArray(data.items))return false;
   const bounds=periodBounds(data.view,data.start_date);

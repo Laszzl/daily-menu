@@ -1,8 +1,8 @@
-import {api, headers, make, dishButton, stopSpeech} from './ui.js?v=20261219-2';
-import {validCalendarPage, dateLabels} from './data.mjs?v=20261219-2';
-import {todayISO,periodBounds,periodDates,periodTitle,shiftPeriod,addDays,weekdayIndex,weekLabel} from './calendar.mjs?v=20261219-2';
-import {initWeekPicker} from './week-picker.js?v=20261219-2';
-import './admin.js?v=20261219-2';
+import {api, headers, make, dishButton, stopSpeech} from './ui.js?v=20261219-3';
+import {validCalendarPage, dateLabels} from './data.mjs?v=20261219-3';
+import {todayISO,periodBounds,periodDates,periodTitle,shiftPeriod,addDays,weekdayIndex,weekLabel} from './calendar.mjs?v=20261219-3';
+import {initWeekPicker} from './week-picker.js?v=20261219-3';
+import './admin.js?v=20261219-3';
 
 const menuPage = document.querySelector('#menu-page'), settings = document.querySelector('#settings');
 const open = document.querySelector('#open-settings'), close = document.querySelector('#close-settings');
